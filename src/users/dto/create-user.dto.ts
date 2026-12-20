@@ -25,18 +25,22 @@ export class CreateUserDto {
 
     @IsArray()
     @ArrayUnique()
+    @IsOptional()
     @IsEnum(Communication, {each: true})
     communication: Communication[];
 
     @IsString()
+    @IsOptional()
     @MaxLength(15)
     x: string;
 
     @IsString()
+    @IsOptional()
     @MaxLength(30)
     instagram: string;
 
     @IsString()
+    @IsOptional()
     @MaxLength(100)
     linkedin: string;
 

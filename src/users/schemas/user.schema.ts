@@ -11,22 +11,22 @@ export class User {
     @Prop({required: true, trim: true})
     lastName: string;
 
-    @Prop({required: true, trim: true})
+    @Prop({required: true, trim: true, unique: true})
     email: string;
 
     @Prop({required: true, trim: true})
     password: string;
 
-    @Prop({required: true, type: [String], enum: Object.values(Communication), default: Communication.NEW_TASKS})
+    @Prop({type: [String], enum: Object.values(Communication), default: Communication.NEW_TASKS})
     communication: Communication[];
 
-    @Prop({trim: true})
+    @Prop({trim: true, unique: true})
     x: string;
 
-    @Prop({trim: true})
+    @Prop({trim: true, unique: true})
     instagram: string;
 
-    @Prop({trim: true})
+    @Prop({trim: true, unique: true})
     linkedin: string;
 
     @Prop({required: true, default: 0})
