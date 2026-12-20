@@ -1,0 +1,43 @@
+import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
+import { Communication } from "../enums/communication.enum";
+import { HydratedDocument } from "mongoose";
+
+@Schema({timestamps: true})
+export class User {
+
+    @Prop({required: true, trim: true})
+    firstName: string;
+
+    @Prop({required: true, trim: true})
+    lastName: string;
+
+    @Prop({required: true, trim: true})
+    email: string;
+
+    @Prop({required: true, trim: true})
+    password: string;
+
+    @Prop({required: true})
+    communication: Communication;
+
+    @Prop({trim: true})
+    x: string;
+
+    @Prop({trim: true})
+    instagram: string;
+
+    @Prop({trim: true})
+    linkedin: string;
+
+    @Prop({required: true, default: 0})
+    totalTasksCompleted: number;
+
+    @Prop({required: true, default: 0})
+    totalWorkMinutes: number;
+
+    @Prop({required: true, default: 0})
+    workCount: number;
+}
+
+export type UserDocument = HydratedDocument<User>;
+export const UserSchema = SchemaFactory.createForClass(User);
