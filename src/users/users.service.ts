@@ -11,14 +11,7 @@ export class UsersService {
   constructor(@InjectModel(User.name) private userModel: Model<User>) {}
 
   async create(dto: CreateUserDto) {
-    try{
-      return await this.userModel.create(dto);
-    } catch (error){
-      if(typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
-        throw new ConflictException('email já cadastrado');
-      }
-      throw error;
-    }
+    return await this.userModel.create(dto);
   }
 
   findAll() {
@@ -35,23 +28,15 @@ export class UsersService {
   }
 
   async update(id: string, dto: UpdateUserDto) {
-    try{
-      const user = await this.userModel
-      .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
-      .exec();
+    const user = await this.userModel
+    .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
+    .exec();
 
-      if(!user){
-        throw new NotFoundException('usuário não encontrado');
-      }
-
-      return user;
-
-    } catch (error){
-       if(typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
-        throw new ConflictException('email já cadastrado');
-      }
-      throw error;
+    if(!user){
+      throw new NotFoundException('usuário não encontrado');
     }
+
+    return user;
   }
 
   async remove(id: string) {
