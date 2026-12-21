@@ -1,26 +1,51 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { Project } from './schemas/project.schema';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class ProjectsService {
-  create(createProjectDto: CreateProjectDto) {
-    return 'This action adds a new project';
+
+  constructor(@InjectModel(Project.name) private projectModel: Model<Project>) {}
+
+  async create(dto: CreateProjectDto) {
+    return await this.projectModel.create(dto);
   }
 
   findAll() {
-    return `This action returns all projects`;
+    return this.projectModel.find().exec();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} project`;
+  async findOne(id: string) {
+    const project = await this.projectModel.findById(id).exec();
+
+    if(!project){
+      throw new NotFoundException('projeto não encontrado');
+    }
+
+    return project;
   }
 
-  update(id: number, updateProjectDto: UpdateProjectDto) {
-    return `This action updates a #${id} project`;
+  async update(id: string, dto: UpdateProjectDto) {
+     const project = await this.projectModel
+    .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
+    .exec();
+
+    if(!project){
+      throw new NotFoundException('projeto não encontrado');
+    }
+
+    return project;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} project`;
+  async remove(id: string) {
+    const project = await this.projectModel.findByIdAndDelete(id).exec();
+
+     if(!project){
+      throw new NotFoundException('projeto não encontrado');
+    }
   }
+
 }
