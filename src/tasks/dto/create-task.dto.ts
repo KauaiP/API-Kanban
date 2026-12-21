@@ -11,7 +11,7 @@ export class CreateTaskDto {
 
     @IsString()
     @IsNotEmpty()
-    @MaxLength(50)
+    @MaxLength(300)
     description: string;
 
     @IsString()
