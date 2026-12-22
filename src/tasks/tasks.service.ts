@@ -4,13 +4,23 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Task } from './schemas/task.schema';
 import { Model } from 'mongoose';
+import { UsersService } from '../users/users.service';
+import { reportUnhandledError } from 'rxjs/internal/util/reportUnhandledError';
 
 @Injectable()
 export class TasksService {
-  constructor(@InjectModel(Task.name) private taskModel: Model<Task>) {}
+  constructor(
+    @InjectModel(Task.name) private taskModel: Model<Task>,
+    private userService: UsersService) {}
 
   async create(dto: CreateTaskDto) {
-    return await this.taskModel.create(dto); 
+    await this.userService.findOne(dto.creatorUser);
+
+    if(dto.members?.length){
+      await this.userService.ensureAllExist(dto.members);
+    }
+
+    return this.taskModel.create(dto);
   }
 
   findAll() {
@@ -26,6 +36,10 @@ export class TasksService {
   }
 
   async update(id: string, dto: UpdateTaskDto) {
+     if(dto.members?.length){
+      await this.userService.ensureAllExist(dto.members);
+    }
+
     const task = await this.taskModel
     .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
     .exec();

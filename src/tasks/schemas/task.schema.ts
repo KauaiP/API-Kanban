@@ -22,7 +22,7 @@ export class Task {
     @Prop({type: Number, min: 0, max: 100, default: 0})
     progress: number;
 
-    @Prop({type: Types.ObjectId, ref: User.name, required: true, index: true})
+    @Prop({type: Types.ObjectId, ref: User.name, required: true, index: true, immutable: true})
     creatorUser: Types.ObjectId;
 
     @Prop({type: [{type: Types.ObjectId, ref: User.name}], default: [], index: true})

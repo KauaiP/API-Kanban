@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectModel } from '@nestjs/mongoose';
@@ -47,4 +47,11 @@ export class UsersService {
     }
   }
   
+
+  async ensureAllExist(ids: string[]) {
+  const count = await this.userModel.countDocuments({ _id: { $in: ids } });
+  if (count !== ids.length) {
+    throw new BadRequestException('um ou mais usuários não existem');
+  }
+}
 }
