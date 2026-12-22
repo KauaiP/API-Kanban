@@ -7,6 +7,7 @@ import { Model, UpdateQuery } from 'mongoose';
 import { UsersService } from '../users/users.service';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
+import { AddTaskMembersDto } from './dto/add-task-members.dto';
 
 @Injectable()
 export class TasksService {
@@ -74,6 +75,17 @@ export class TasksService {
 
   updateProgress(id: string, dto: UpdateTaskProgressDto){
     this.updateAndReturn(id, {progress: dto.progress})
+  }
+
+  async addMembers(id: string, dto: AddTaskMembersDto) {
+  await this.userService.ensureAllExist(dto.members);
+  return this.updateAndReturn(id, {
+    $addToSet: { members: { $each: dto.members } },
+  });
+}
+
+  removeMember(id: string, userId: string) {
+    return this.updateAndReturn(id, { $pull: { members: userId } });
   }
 
   private async updateAndReturn(id: string, update: UpdateQuery<Task>) {

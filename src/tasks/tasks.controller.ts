@@ -4,6 +4,7 @@ import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
+import { AddTaskMembersDto } from './dto/add-task-members.dto';
 
 @Controller('tasks')
 export class TasksController {
@@ -44,5 +45,14 @@ export class TasksController {
     return this.tasksService.updateProgress(id, updateProgressDto);
    }
 
-   
+   @Post(':id/members')
+    addMembers(@Param('id') id: string, @Body() dto: AddTaskMembersDto) {
+      return this.tasksService.addMembers(id, dto);
+  }
+
+  @Delete(':id/members/:userId')
+  removeMember(@Param('id') id: string, @Param('userId') userId: string,) {
+      return this.tasksService.removeMember(id, userId);
+  }
+
 }
