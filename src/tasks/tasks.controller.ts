@@ -3,6 +3,7 @@ import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
+import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
 
 @Controller('tasks')
 export class TasksController {
@@ -37,4 +38,11 @@ export class TasksController {
    updateStatus(@Param('id') id: string, @Body() updateStatusDto: UpdateTaskStatusDto){
       return this.tasksService.updateStatus(id, updateStatusDto);
    }
+
+   @Patch(':id/progress')
+   updateProgress(@Param('id') id: string, @Body() updateProgressDto: UpdateTaskProgressDto){
+    return this.tasksService.updateProgress(id, updateProgressDto);
+   }
+
+   
 }

@@ -6,6 +6,7 @@ import { Task } from './schemas/task.schema';
 import { Model, UpdateQuery } from 'mongoose';
 import { UsersService } from '../users/users.service';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
+import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
 
 @Injectable()
 export class TasksService {
@@ -69,6 +70,10 @@ export class TasksService {
 
   updateStatus(id: string, dto: UpdateTaskStatusDto){
     this.updateAndReturn(id, {status: dto.status});
+  }
+
+  updateProgress(id: string, dto: UpdateTaskProgressDto){
+    this.updateAndReturn(id, {progress: dto.progress})
   }
 
   private async updateAndReturn(id: string, update: UpdateQuery<Task>) {
