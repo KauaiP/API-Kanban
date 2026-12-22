@@ -3,8 +3,9 @@ import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Task } from './schemas/task.schema';
-import { Model } from 'mongoose';
+import { Model, UpdateQuery } from 'mongoose';
 import { UsersService } from '../users/users.service';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 
 @Injectable()
 export class TasksService {
@@ -65,5 +66,22 @@ export class TasksService {
      throw new NotFoundException('tarefa não encontrada'); 
     }
   }
+
+  updateStatus(id: string, dto: UpdateTaskStatusDto){
+    this.updateAndReturn(id, {status: dto.status});
+  }
+
+  private async updateAndReturn(id: string, update: UpdateQuery<Task>) {
+  const task = await this.taskModel
+    .findByIdAndUpdate(id, update, { new: true, runValidators: true })
+    .populate('creatorUser', 'firstName lastName photoUrl')
+    .populate('members', 'firstName lastName photoUrl')
+    .exec();
+
+  if (!task) {
+    throw new NotFoundException('tarefa não encontrada');
+  }
+  return task;
+}
 
 }
