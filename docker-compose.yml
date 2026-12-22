@@ -1,24 +1,27 @@
 services:
   api:
     build: .
-    container_name: projcet-manager-api
+    container_name: project-manager-api
+    user: "1000:1000"
     ports:
       - "3000:3000"
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
-      - MONGO_URI=mongodb://mongo:27017
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: APIKanban
     volumes:
       - .:/app:z
       - /app/node_modules
-      - /app/dist
     depends_on:
       mongo:
         condition: service_healthy
 
   mongo:
     image: mongo:8
-    container_name: projcet-manager-mongo
+    container_name: project-manager-mongo
     ports:
       - "27017:27017"
     volumes:
