@@ -3,9 +3,7 @@ import { ActionType } from "../enums/action-type.enum";
 
 export class CreateActionDto {
 
-    @IsString()
-    @IsNotEmpty()
-    @IsEnum({each: true})
+    @IsEnum(ActionType)
     type: ActionType;
 
     @IsString()
@@ -19,7 +17,7 @@ export class CreateActionDto {
     @IsArray()
     @ArrayUnique()
     @IsMongoId({each: true})
-    affectedUsers: string;
+    affectedUsers: string[];
     
     @IsMongoId()
     @IsOptional()

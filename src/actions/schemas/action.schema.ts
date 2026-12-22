@@ -18,7 +18,7 @@ export class Action {
     performedBy: Types.ObjectId;
 
     @Prop({type: [{type: Types.ObjectId, ref: User.name}], default: []})
-    affectedUsers: Types.ObjectId;
+    affectedUsers: Types.ObjectId[];
 
     @Prop({type: Types.ObjectId, ref: Project.name})
     project?: Types.ObjectId;
