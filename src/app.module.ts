@@ -6,6 +6,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { TasksModule } from './tasks/tasks.module';
 import { ProjectsModule } from './projects/projects.module';
+import { ActionsModule } from './actions/actions.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ProjectsModule } from './projects/projects.module';
     UsersModule,
     TasksModule,
     ProjectsModule,
+    ActionsModule,
   ],
   controllers: [],
   providers: [
