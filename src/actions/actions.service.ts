@@ -1,26 +1,51 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateActionDto } from './dto/create-action.dto';
 import { UpdateActionDto } from './dto/update-action.dto';
+import { Action } from './schemas/action.schema';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class ActionsService {
-  create(createActionDto: CreateActionDto) {
-    return 'This action adds a new action';
+
+   constructor(@InjectModel(Action.name) private actionModel: Model<Action>) {}
+
+  async create(dto: CreateActionDto) {
+    return await this.actionModel.create(dto);
   }
 
   findAll() {
-    return `This action returns all actions`;
+    return this.actionModel.find().exec();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} action`;
+  async findOne(id: string) {
+    const action = await this.actionModel.findById(id).exec();
+
+    if(!action){
+      throw new NotFoundException('ação não encontrada');
+    }
+
+    return action;
   }
 
-  update(id: number, updateActionDto: UpdateActionDto) {
-    return `This action updates a #${id} action`;
+  async update(id: string, dto: UpdateActionDto) {
+    const action = await this.actionModel
+    .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
+    .exec();
+
+     if(!action){
+      throw new NotFoundException('ação não encontrada');
+    }
+
+    return action;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} action`;
+  async remove(id: string) {
+    const action = await this.actionModel.findByIdAndDelete(id).exec();
+
+    if(!action){
+      throw new NotFoundException('ação não encontrada');
+    }
+
   }
 }
