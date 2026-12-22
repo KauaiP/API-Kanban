@@ -17,6 +17,9 @@ export class User {
     @Prop({required: true, trim: true})
     password: string;
 
+    @Prop({ trim: true })
+    photoUrl?: string;
+
     @Prop({type: [String], enum: Object.values(Communication), default: Communication.NEW_TASKS})
     communication: Communication[];
 

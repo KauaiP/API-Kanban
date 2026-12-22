@@ -1,5 +1,5 @@
 import { Transform } from "class-transformer";
-import { ArrayUnique, IsArray, isArray, IsEmail, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
+import { ArrayUnique, IsArray, isArray, IsEmail, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, IsUrl, MaxLength } from "class-validator";
 import { Communication } from "../enums/communication.enum";
 
 export class CreateUserDto {
@@ -22,6 +22,10 @@ export class CreateUserDto {
     @MaxLength(50)
     @IsNotEmpty()
     password: string;
+
+    @IsOptional()
+    @IsUrl()
+    photoUrl?: string;
 
     @IsArray()
     @ArrayUnique()

@@ -5,7 +5,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Task } from './schemas/task.schema';
 import { Model } from 'mongoose';
 import { UsersService } from '../users/users.service';
-import { reportUnhandledError } from 'rxjs/internal/util/reportUnhandledError';
 
 @Injectable()
 export class TasksService {
@@ -24,11 +23,19 @@ export class TasksService {
   }
 
   findAll() {
-    return this.taskModel.find().exec();
+    return this.taskModel
+    .find()
+    .populate('creatorUser', 'firstName lastName photoUrl')
+    .populate('members', 'firstName lastName photoUrl')
+    .exec();
   }
 
   async findOne(id: string) {
-    const task = await this.taskModel.findById(id).exec();
+    const task = await this.taskModel
+    .findById(id)
+    .populate('creatorUser', 'firstName lastName photoUrl')
+    .populate('members', 'firstName lastName photoUrl')
+    .exec();
     if(!task){
       throw new NotFoundException('tarefa não encontrada');
     }
