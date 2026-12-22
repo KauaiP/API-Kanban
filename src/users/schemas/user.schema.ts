@@ -20,13 +20,13 @@ export class User {
     @Prop({type: [String], enum: Object.values(Communication), default: Communication.NEW_TASKS})
     communication: Communication[];
 
-    @Prop({trim: true, unique: true})
+    @Prop({trim: true, unique: true, sparse: true})
     x: string;
 
-    @Prop({trim: true, unique: true})
+    @Prop({trim: true, unique: true, sparse: true})
     instagram: string;
 
-    @Prop({trim: true, unique: true})
+    @Prop({trim: true, unique: true, sparse: true})
     linkedin: string;
 
     @Prop({required: true, default: 0})
