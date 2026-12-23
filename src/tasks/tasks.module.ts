@@ -10,6 +10,9 @@ import { UsersModule } from '../users/users.module';
     MongooseModule.forFeature([{name: Task.name, schema: TaskSchema}]),
     UsersModule
   ],
+  exports: [
+    TasksService
+  ],
   controllers: [TasksController],
   providers: [TasksService],
 })

@@ -130,4 +130,11 @@ export class TasksService {
     }
   }
 
+  async ensureAllExist(ids: string[]) {
+    const count = await this.taskModel.countDocuments({ _id: { $in: ids } });
+    if (count !== ids.length) {
+      throw new BadRequestException('uma ou mais tarefas não existem');
+    }
+  }
+
 }
