@@ -22,13 +22,4 @@ export class ActionsController {
     return this.actionsService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateActionDto: UpdateActionDto) {
-    return this.actionsService.update(id, updateActionDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.actionsService.remove(id);
-  }
 }

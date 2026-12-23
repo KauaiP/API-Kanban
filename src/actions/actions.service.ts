@@ -28,24 +28,4 @@ export class ActionsService {
     return action;
   }
 
-  async update(id: string, dto: UpdateActionDto) {
-    const action = await this.actionModel
-    .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
-    .exec();
-
-     if(!action){
-      throw new NotFoundException('ação não encontrada');
-    }
-
-    return action;
-  }
-
-  async remove(id: string) {
-    const action = await this.actionModel.findByIdAndDelete(id).exec();
-
-    if(!action){
-      throw new NotFoundException('ação não encontrada');
-    }
-
-  }
 }

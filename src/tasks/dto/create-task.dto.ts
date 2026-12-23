@@ -15,11 +15,13 @@ export class CreateTaskDto {
     description: string;
 
     @IsString()
-    @IsEnum(Status, {each: true})
+    @IsOptional()
+    @IsEnum(Status)
     status: Status;
 
     @IsString()
-    @IsEnum(Priority, {each: true})
+    @IsOptional()
+    @IsEnum(Priority)
     priority: Priority;
 
     @IsInt()

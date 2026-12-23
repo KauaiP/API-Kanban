@@ -48,18 +48,6 @@ export class CreateUserDto {
     @MaxLength(100)
     linkedin: string;
 
-    @IsOptional()
-    @IsInt()
-    totalTasksCompleted: number;
-
-    @IsOptional()
-    @IsInt()
-    totalWorkMinutes: number;
-
-    @IsOptional()
-    @IsInt()
-    workCount: number;
-
 }
 
 
