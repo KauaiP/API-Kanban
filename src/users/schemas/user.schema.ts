@@ -40,6 +40,9 @@ export class User {
 
     @Prop({required: true, default: 0})
     workCount: number;
+
+    @Prop({required: true, trim: true})
+    position: string
 }
 
 export type UserDocument = HydratedDocument<User>;

@@ -48,6 +48,11 @@ export class CreateUserDto {
     @MaxLength(100)
     linkedin: string;
 
+    @IsString()
+    @IsNotEmpty()
+    @MaxLength(50)
+    position: string;
+
 }
 
 

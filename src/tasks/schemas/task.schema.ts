@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument, Types } from "mongoose";
+import { HydratedDocument, SchemaTypes, Types } from "mongoose";
 import { Status } from "../enums/statusTask.enum";
 import { Priority } from "../enums/priorityTask.enum";
 import { User } from "../../users/schemas/user.schema";
@@ -22,10 +22,10 @@ export class Task {
     @Prop({type: Number, min: 0, max: 100, default: 0})
     progress: number;
 
-    @Prop({type: Types.ObjectId, ref: User.name, required: true, index: true, immutable: true})
+    @Prop({type: SchemaTypes.ObjectId, ref: User.name, required: true, index: true, immutable: true})
     creatorUser: Types.ObjectId;
 
-    @Prop({type: [{type: Types.ObjectId, ref: User.name}], default: [], index: true})
+    @Prop({type: [{type: SchemaTypes.ObjectId, ref: User.name}], default: [], index: true})
     members: Types.ObjectId[];
 
     @Prop({type: Date, required: true})
