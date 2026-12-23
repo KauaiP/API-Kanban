@@ -34,6 +34,9 @@ export class Task {
     @Prop({type: Date, required: true})
     endDate: Date;
 
+    @Prop({type: Date})
+    completedAt?: Date;
+
 }
 
 export type TaskDocument = HydratedDocument<Task>;

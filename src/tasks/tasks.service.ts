@@ -8,12 +8,22 @@ import { UsersService } from '../users/users.service';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
 import { AddTaskMembersDto } from './dto/add-task-members.dto';
+import { ActionType } from '../actions/enums/action-type.enum';
+import { Status } from './enums/statusTask.enum';
+import { ActionsService } from '../actions/actions.service';
+
+const STATUS_ACTION: Record<Status, ActionType> = {
+  [Status.TO_DO]: ActionType.MARKED_TASK_TO_DO,
+  [Status.IN_PROGRESS]: ActionType.MARKED_TASK_IN_PROGRESS,
+  [Status.DONE]: ActionType.MARKED_TASK_DONE,
+};
 
 @Injectable()
 export class TasksService {
   constructor(
     @InjectModel(Task.name) private taskModel: Model<Task>,
-    private userService: UsersService) {}
+    private userService: UsersService,
+    private actionsService: ActionsService) {}
 
   async create(dto: CreateTaskDto) {
     await this.userService.findOne(dto.creatorUser);
@@ -24,7 +34,19 @@ export class TasksService {
 
     this.ensureValidDates(dto.startDate, dto.endDate);
 
-    return this.taskModel.create(dto);
+    const task = await this.taskModel.create({
+      ...dto,
+      completedAt: dto.status === Status.DONE ? new Date() : undefined,
+    });
+
+     await this.actionsService.record({
+      type: ActionType.TASK_CREATED,
+      description: `A tarefa "${task.title}" foi criada`,
+      affectedUsers: [task.creatorUser, ...task.members],
+      task: task._id,
+    });
+
+    return task
   }
 
   findAll() {
@@ -71,13 +93,14 @@ export class TasksService {
       this.ensureValidDates(startDate, endDate);
     }
 
-    const task = await this.taskModel
-      .findByIdAndUpdate(id, dto, { new: true, runValidators: true })
-      .exec();
+    const task = await this.updateAndReturn(id, dto);
 
-    if (!task) {
-      throw new NotFoundException('tarefa não encontrada');
-    }
+    await this.actionsService.record({
+      type: ActionType.TASK_UPDATED,
+      description: `A tarefa "${task.title}" foi atualizada`,
+      affectedUsers: task.members,
+      task: task._id,
+    });
 
     return task;
   }
@@ -88,25 +111,72 @@ export class TasksService {
      if(!task){
      throw new NotFoundException('tarefa não encontrada'); 
     }
+
+    await this.actionsService.record({
+      type: ActionType.TASK_DELETED,
+      description: `A tarefa "${task.title}" foi removida`,
+      affectedUsers: task.members,
+      task: task._id,
+    });
   }
 
-  updateStatus(id: string, dto: UpdateTaskStatusDto){
-    return this.updateAndReturn(id, {status: dto.status});
+  async updateStatus(id: string, dto: UpdateTaskStatusDto){
+    const update: UpdateQuery<Task> =
+      dto.status === Status.DONE
+        ? { status: dto.status, completedAt: new Date() }
+        : { status: dto.status, $unset: { completedAt: 1 } };
+
+    const task = await this.updateAndReturn(id, update);
+
+    await this.actionsService.record({
+      type: STATUS_ACTION[dto.status],
+      description: `A tarefa "${task.title}" foi movida para ${dto.status}`,
+      affectedUsers: task.members,
+      task: task._id,
+    });
+
+    return task;
   }
 
-  updateProgress(id: string, dto: UpdateTaskProgressDto){
-    return this.updateAndReturn(id, {progress: dto.progress})
+  async updateProgress(id: string, dto: UpdateTaskProgressDto){
+    const task = await this.updateAndReturn(id, {progress: dto.progress});
+
+    await this.actionsService.record({
+      type: ActionType.TASK_PROGRESS_UPDATED,
+      description: `O progresso da tarefa "${task.title}" foi para ${dto.progress}%`,
+      affectedUsers: task.members,
+      task: task._id,
+    });
+
+    return task;
   }
 
   async addMembers(id: string, dto: AddTaskMembersDto) {
     await this.userService.ensureAllExist(dto.members);
-    return this.updateAndReturn(id, {
-    $addToSet: { members: { $each: dto.members } },
+
+    const task = await this.updateAndReturn(id, { $addToSet: { members: { $each: dto.members } },});
+
+    await this.actionsService.record({
+      type: ActionType.MEMBER_ADDED,
+      description: `Participantes adicionados à tarefa "${task.title}"`,
+      affectedUsers: dto.members,
+      task: task._id,
     });
+
+    return task;
   }
 
-  removeMember(id: string, userId: string) {
-    return this.updateAndReturn(id, { $pull: { members: userId } });
+  async removeMember(id: string, userId: string) {
+    const task = await this.updateAndReturn(id, { $pull: { members: userId } });
+
+    await this.actionsService.record({
+      type: ActionType.MEMBER_REMOVED,
+      description: `Um participante foi removido da tarefa "${task.title}"`,
+      affectedUsers: [userId],
+      task: task._id,
+    });
+
+    return task;
   }
 
   private async updateAndReturn(id: string, update: UpdateQuery<Task>) {

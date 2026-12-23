@@ -8,6 +8,7 @@ import { Action, ActionSchema } from './schemas/action.schema';
   imports: [
     MongooseModule.forFeature([{name: Action.name, schema: ActionSchema}])
   ],
+  exports: [ActionsService],
   controllers: [ActionsController],
   providers: [ActionsService],
 })

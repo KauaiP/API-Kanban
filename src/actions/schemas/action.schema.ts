@@ -14,8 +14,8 @@ export class Action {
     @Prop({required: true, trim: true})
     description: string;
 
-    @Prop({type: Types.ObjectId, ref: User.name, required: true, index: true})
-    performedBy: Types.ObjectId;
+    @Prop({type: Types.ObjectId, ref: User.name, default: null})
+    performedBy: Types.ObjectId | null;
 
     @Prop({type: [{type: Types.ObjectId, ref: User.name}], default: []})
     affectedUsers: Types.ObjectId[];
