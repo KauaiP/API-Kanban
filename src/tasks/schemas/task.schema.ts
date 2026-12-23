@@ -3,12 +3,16 @@ import { HydratedDocument, SchemaTypes, Types } from "mongoose";
 import { Status } from "../enums/statusTask.enum";
 import { Priority } from "../enums/priorityTask.enum";
 import { User } from "../../users/schemas/user.schema";
+import { Project } from "../../projects/schemas/project.schema";
 
 @Schema({timestamps: true})
 export class Task {
 
     @Prop({required: true, trim: true})
     title: string;
+
+    @Prop({type: SchemaTypes.ObjectId, ref: Project.name, required: true, index: true})
+    project: Types.ObjectId;
 
     @Prop({required: true, trim: true})
     description: string;

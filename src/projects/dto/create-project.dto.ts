@@ -15,11 +15,6 @@ export class CreateProjectDto {
     @IsArray()
     @ArrayUnique()
     @IsMongoId({each: true})
-    tasks: string[];
-
-    @IsArray()
-    @ArrayUnique()
-    @IsMongoId({each: true})
     members: string[];
     
     @IsInt()

@@ -9,6 +9,10 @@ export class CreateTaskDto {
     @MaxLength(50)
     title: string;
 
+    @IsNotEmpty()
+    @IsMongoId()
+    project?: string;
+
     @IsString()
     @IsNotEmpty()
     @MaxLength(300)

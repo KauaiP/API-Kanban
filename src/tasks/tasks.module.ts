@@ -5,12 +5,14 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Task, TaskSchema } from './schemas/task.schema';
 import { UsersModule } from '../users/users.module';
 import { ActionsModule } from '../actions/actions.module';
+import { ProjectsModule } from '../projects/projects.module';
 
 @Module({
   imports: [
     MongooseModule.forFeature([{name: Task.name, schema: TaskSchema}]),
     UsersModule,
-    ActionsModule
+    ActionsModule,
+    ProjectsModule
   ],
   exports: [
     TasksService

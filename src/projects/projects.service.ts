@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { Project } from './schemas/project.schema';
@@ -12,14 +12,9 @@ export class ProjectsService {
 
   constructor(
     @InjectModel(Project.name) private projectModel: Model<Project>,
-    private userService: UsersService,
-    private taskService: TasksService ) {}
+    private userService: UsersService,) {}
 
   async create(dto: CreateProjectDto) {
-
-     if(dto.tasks?.length){
-      await this.taskService.ensureAllExist(dto.tasks);
-    }
 
     if(dto.members?.length){
       await this.userService.ensureAllExist(dto.members);
@@ -33,7 +28,10 @@ export class ProjectsService {
   }
 
   async findOne(id: string) {
-    const project = await this.projectModel.findById(id).exec();
+    const project = await this.projectModel
+    .findById(id)
+    .populate('tasks', 'title status priority progress')
+    .exec();
 
     if(!project){
       throw new NotFoundException('projeto não encontrado');
@@ -43,10 +41,6 @@ export class ProjectsService {
   }
 
   async update(id: string, dto: UpdateProjectDto) {
-
-     if(dto.tasks?.length){
-      await this.taskService.ensureAllExist(dto.tasks);
-    }
 
     if(dto.members?.length){
       await this.userService.ensureAllExist(dto.members);
@@ -64,11 +58,15 @@ export class ProjectsService {
   }
 
   async remove(id: string) {
-    const project = await this.projectModel.findByIdAndDelete(id).exec();
+    const project = await this.findOne(id);
 
-     if(!project){
-      throw new NotFoundException('projeto não encontrado');
+    if (project.tasks?.length) {
+      throw new ConflictException(
+        'o projeto possui tarefas; remova ou mova as tarefas antes de apagá-lo',
+      );
     }
+
+    await this.projectModel.findByIdAndDelete(id).exec();
   }
 
 }

@@ -9,9 +9,9 @@ import { TasksModule } from '../tasks/tasks.module';
 @Module({
   imports: [
     MongooseModule.forFeature([{name: Project.name, schema: ProjectSchema}]),
-    UsersModule,
-    TasksModule
+    UsersModule
   ],
+  exports: [ProjectsService],
   controllers: [ProjectsController],
   providers: [ProjectsService],
 })

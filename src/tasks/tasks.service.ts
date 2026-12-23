@@ -11,6 +11,7 @@ import { AddTaskMembersDto } from './dto/add-task-members.dto';
 import { ActionType } from '../actions/enums/action-type.enum';
 import { Status } from './enums/statusTask.enum';
 import { ActionsService } from '../actions/actions.service';
+import { ProjectsService } from '../projects/projects.service';
 
 const STATUS_ACTION: Record<Status, ActionType> = {
   [Status.TO_DO]: ActionType.MARKED_TASK_TO_DO,
@@ -20,16 +21,22 @@ const STATUS_ACTION: Record<Status, ActionType> = {
 
 @Injectable()
 export class TasksService {
+
   constructor(
     @InjectModel(Task.name) private taskModel: Model<Task>,
     private userService: UsersService,
-    private actionsService: ActionsService) {}
+    private actionsService: ActionsService,
+    private projectsService: ProjectsService) {}
 
   async create(dto: CreateTaskDto) {
     await this.userService.findOne(dto.creatorUser);
 
     if(dto.members?.length){
       await this.userService.ensureAllExist(dto.members);
+    }
+
+    if (dto.project) {
+      await this.projectsService.findOne(dto.project);
     }
 
     this.ensureValidDates(dto.startDate, dto.endDate);
@@ -72,6 +79,10 @@ export class TasksService {
   async update(id: string, dto: UpdateTaskDto) {
     if (dto.members?.length) {
       await this.userService.ensureAllExist(dto.members);
+    }
+
+    if (dto.project) {
+      await this.projectsService.findOne(dto.project);
     }
 
     if (dto.startDate || dto.endDate) {
@@ -197,13 +208,6 @@ export class TasksService {
       throw new BadRequestException(
         'a data de término não pode ser anterior à data de início',
       );
-    }
-  }
-
-  async ensureAllExist(ids: string[]) {
-    const count = await this.taskModel.countDocuments({ _id: { $in: ids } });
-    if (count !== ids.length) {
-      throw new BadRequestException('uma ou mais tarefas não existem');
     }
   }
 
