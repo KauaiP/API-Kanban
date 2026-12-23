@@ -1,132 +1,130 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Project Manager API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST da **Project Manager**, uma plataforma de gerenciamento de projetos baseada em quadros Kanban. Ela gerencia usuários, tarefas, projetos e o histórico de ações, para ser consumida futuramente por uma interface web.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Tecnologias:** Node.js, NestJS, TypeScript, MongoDB (Mongoose), Docker e Docker Compose.
 
-## Description
+## Como rodar
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+Pré-requisito: Docker com Docker Compose.
 
 ```bash
-$ npm install
+git clone https://github.com/KauaiP/API-Kanban.git
+cd API-Kanban
+docker compose up -d --build
 ```
 
-## Compile and run the project
+A API sobe em `http://localhost:3000` e o MongoDB em `localhost:27017`. As variáveis de ambiente já estão definidas no `docker-compose.yml`, então nenhum `.env` é necessário.
 
-```bash
-# development
-$ npm run start
+> O container da API roda com o usuário `1000:1000` para que os arquivos gerados na pasta do projeto pertençam ao seu usuário. Se o seu usuário no Linux tiver outro id (`id -u`), ajuste o campo `user` no `docker-compose.yml`.
 
-# watch mode
-$ npm run start:dev
+## Rotas
 
-# production mode
-$ npm run start:prod
+### Usuários
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/users` | Cadastra um usuário |
+| `GET` | `/users` | Lista todos os usuários |
+| `GET` | `/users/:id` | Consulta um usuário |
+| `PATCH` | `/users/:id` | Atualiza um usuário |
+| `DELETE` | `/users/:id` | Remove um usuário |
+
+### Tarefas
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/tasks` | Cria uma tarefa |
+| `GET` | `/tasks` | Lista todas as tarefas |
+| `GET` | `/tasks/:id` | Consulta uma tarefa |
+| `PATCH` | `/tasks/:id` | Atualiza os dados de uma tarefa |
+| `DELETE` | `/tasks/:id` | Remove uma tarefa |
+| `PATCH` | `/tasks/:id/status` | Altera o status (coluna do Kanban) |
+| `PATCH` | `/tasks/:id/progress` | Atualiza o progresso (%) |
+| `POST` | `/tasks/:id/members` | Associa um ou mais usuários à tarefa |
+| `DELETE` | `/tasks/:id/members/:userId` | Remove um usuário da tarefa |
+
+### Projetos
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/projects` | Cria um projeto |
+| `GET` | `/projects` | Lista todos os projetos |
+| `GET` | `/projects/:id` | Consulta um projeto, com as suas tarefas |
+| `PATCH` | `/projects/:id` | Atualiza um projeto |
+| `DELETE` | `/projects/:id` | Remove um projeto (só se não tiver tarefas) |
+
+### Ações (histórico)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/actions` | Lista as ações registradas, da mais recente para a mais antiga |
+| `GET` | `/actions/:id` | Consulta uma ação |
+
+### Exemplo: criar uma tarefa
+
+```http
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "Tela de login",
+  "description": "Criar a tela de login do sistema",
+  "status": "to_do",
+  "priority": "high",
+  "progress": 0,
+  "creatorUser": "<id do usuário criador>",
+  "members": ["<id de um usuário>"],
+  "startDate": "2026-12-22",
+  "endDate": "2026-12-30",
+  "project": "<id de um projeto (opcional)>"
+}
 ```
 
-## Run tests
+### Valores aceitos
 
-```bash
-# unit tests
-$ npm run test
+| Campo | Valores |
+|---|---|
+| `status` (tarefa) | `to_do`, `in_progress`, `done` |
+| `priority` (tarefa) | `low`, `mid`, `high` |
+| `communication` (usuário) | `new_task`, `new_team_members`, `weekly_reports` |
 
-# e2e tests
-$ npm run test:e2e
+Datas seguem o formato ISO 8601 (`2026-12-22` ou `2026-12-22T10:00:00-03:00`).
 
-# test coverage
-$ npm run test:cov
+## Regras de negócio
+
+As regras pedidas no desafio:
+
+- Toda tarefa tem um usuário criador, e a API confere se ele existe.
+- O status aceita apenas os valores do Kanban: `to_do`, `in_progress` e `done`.
+- O progresso deve estar entre 0 e 100.
+- Uma tarefa pode ter um ou mais participantes.
+- Todos os dados de entrada são validados por DTOs antes de serem salvos.
+
+## Decisões além do que foi pedido
+
+- **Histórico de ações automático:** toda mudança em uma tarefa (criação, edição, remoção, mudança de status, progresso e participantes) gera uma ação registrada pela própria API, com tipo, descrição, usuários afetados e a tarefa relacionada. O cliente só consegue ler o histórico. Como ainda não há autenticação, o autor da ação (`performedBy`) fica como `null` por padrão.
+- **Projetos:** módulo extra, baseado no protótipo do Figma. A tarefa guarda o projeto ao qual pertence (campo obrigatório `project`), e a consulta de um projeto traz as tarefas dele. Um projeto com tarefas não pode ser removido.
+- **Rotas dedicadas** para status, progresso e participantes, cada uma com seu próprio DTO. O status só pode ser alterado pela rota `/status`.
+- **Remoção de participantes** de uma tarefa, para desfazer uma associação.
+- **Integridade dos dados:**
+  - os participantes informados precisam existir no banco;
+  - o usuário criador de uma tarefa não pode ser alterado;
+  - a data de término não pode ser anterior à data de início, inclusive em atualizações parciais;
+  - a data de conclusão (`completedAt`) é registrada quando a tarefa vai para `done`.
+- **Senha protegida:** a senha do usuário é salva como hash (`scrypt`, com salt) e nunca aparece nas respostas.
+- **Campos únicos:** e-mail e redes sociais (`x`, `instagram`, `linkedin`) não se repetem entre usuários; as redes sociais são opcionais.
+- **Tratamento de erros global:** um exception filter padroniza todas as respostas de erro (`statusCode`, `message`, `path`, `timestamp`) e converte erros do MongoDB em status HTTP adequados, como 409 para valores duplicados e 400 para IDs inválidos.
+
+## Estrutura
+
+```
+src/
+├── common/      # filtro global de exceções
+├── users/       # usuários
+├── tasks/       # tarefas do Kanban
+├── projects/    # projetos
+└── actions/     # histórico de ações
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Cada módulo segue a mesma organização: `schemas/`, `dto/`, `enums/`, controller, service e module.
