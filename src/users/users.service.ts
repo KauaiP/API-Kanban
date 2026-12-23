@@ -4,6 +4,10 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User } from './schemas/user.schema';
+import { randomBytes, scrypt as _scrypt } from 'node:crypto';
+import { promisify } from 'util';
+
+const scrypt = promisify(_scrypt);
 
 @Injectable()
 export class UsersService {
@@ -11,7 +15,8 @@ export class UsersService {
   constructor(@InjectModel(User.name) private userModel: Model<User>) {}
 
   async create(dto: CreateUserDto) {
-    return await this.userModel.create(dto);
+    const password = await this.hashPassword(dto.password);
+    return await this.userModel.create({...dto, password});
   }
 
   findAll() {
@@ -28,6 +33,10 @@ export class UsersService {
   }
 
   async update(id: string, dto: UpdateUserDto) {
+    if(dto.password){
+      dto.password = await this.hashPassword(dto.password);
+    }
+
     const user = await this.userModel
     .findByIdAndUpdate(id, dto, {new: true, runValidators: true})
     .exec();
@@ -49,9 +58,15 @@ export class UsersService {
   
 
   async ensureAllExist(ids: string[]) {
-  const count = await this.userModel.countDocuments({ _id: { $in: ids } });
-  if (count !== ids.length) {
-    throw new BadRequestException('um ou mais usuários não existem');
+    const count = await this.userModel.countDocuments({ _id: { $in: ids } });
+    if (count !== ids.length) {
+      throw new BadRequestException('um ou mais usuários não existem');
+    }
   }
-}
+
+  private async hashPassword(password: string){
+    const salt = randomBytes(16).toString('hex');
+    const hash = (await scrypt(password, salt, 32)) as Buffer;
+    return `${salt}.${hash.toString('hex')}`;
+  }
 }

@@ -14,7 +14,7 @@ export class User {
     @Prop({required: true, trim: true, unique: true})
     email: string;
 
-    @Prop({required: true, trim: true})
+    @Prop({required: true, trim: true, select: false})
     password: string;
 
     @Prop({ trim: true })
@@ -44,3 +44,10 @@ export class User {
 
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
+
+UserSchema.set('toJSON', {
+  transform: (_doc, ret) => {
+    const { password: _password, ...rest } = ret;
+    return rest;
+  },
+});
